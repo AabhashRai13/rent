@@ -2,25 +2,25 @@ var mongoose = require('mongoose');
 var herosSchema = require('./heros.model');
 
 herosSchema.statics = {
-    create : function(data, cb) {
+    create : function(data) {
         var hero = new this(data);
-        hero.save(cb);
+        return hero.save();
     },
 
-    get: function(query, cb) {
-        this.find(query, cb);
+    get: function(query) {
+        return this.find(query);
     },
 
-    getByName: function(query, cb) {
-        this.find(query, cb);
+    getByName: function(query) {
+        return this.find(query);
     },
 
-    update: function(query, updateData, cb) {
-        this.findOneAndUpdate(query, {$set: updateData},{new: true}, cb);
+    update: function(query, updateData) {
+        return this.findOneAndUpdate(query, {$set: updateData},{returnDocument: 'after'});
     },
 
-    delete: function(query, cb) {
-        this.findOneAndDelete(query,cb);
+    delete: function(query) {
+        return this.findOneAndDelete(query);
     }
 }
 
