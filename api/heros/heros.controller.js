@@ -1,75 +1,56 @@
 var Heros = require('./heros.dao');
 
-exports.createHero = function (req, res, next) {
-    var hero = {
-        name: req.body.name,
-        description: req.body.description
-    };
+function sendErrorTo(res) {
+    return function (err) {
+        res.json({
+            error : err
+        })
+    }
+}
 
-    Heros.create(hero, function(err, hero) {
-        if(err) {
-            res.json({
-                error : err
-            })
-        }
+function heroFrom(body) {
+    return {
+        name: body.name,
+        description: body.description
+    }
+}
+
+exports.createHero = function (req, res, next) {
+    Heros.create(heroFrom(req.body)).then(function() {
         res.json({
             message : "Hero created successfully"
         })
-    })
+    }).catch(sendErrorTo(res))
 }
 
 exports.getHeros = function(req, res, next) {
-    Heros.get({}, function(err, heros) {
-        if(err) {
-            res.json({
-                error: err
-            })
-        }
+    Heros.get({}).then(function(heros) {
         res.json({
             heros: heros
         })
-    })
+    }).catch(sendErrorTo(res))
 }
 
 exports.getHero = function(req, res, next) {
-    Heros.get({name: req.params.name}, function(err, heros) {
-        if(err) {
-            res.json({
-                error: err
-            })
-        }
+    Heros.get({name: req.params.name}).then(function(heros) {
         res.json({
             heros: heros
         })
-    })
+    }).catch(sendErrorTo(res))
 }
 
 exports.updateHero = function(req, res, next) {
-    var hero = {
-        name: req.body.name,
-        description: req.body.description
-    }
-    Heros.update({_id: req.params.id}, hero, function(err, hero) {
-        if(err) {
-            res.json({
-                error : err
-            })
-        }
+    Heros.update({_id: req.params.id}, heroFrom(req.body)).then(function() {
         res.json({
             message : "Hero updated successfully"
         })
-    })
+    }).catch(sendErrorTo(res))
 }
 
 exports.removeHero = function(req, res, next) {
-    Heros.delete({_id: req.params.id}, function(err, hero) {
-        if(err) {
-            res.json({
-                error : err
-            })
-        }
+    Heros.delete({_id: req.params.id}).then(function() {
         res.json({
             message : "Hero deleted successfully"
         })
-    })
+    }).catch(sendErrorTo(res))
 }
